@@ -4,6 +4,8 @@ Notable changes per version. Older history is in git.
 
 ## Unreleased
 
+## 1.0.8 (2026-12-10)
+
 - **Fix: after a reboot Docker or the firewall could stay down (systemd nodes).** `cluster-firewall.service` was ordered before `network-pre.target` but kept systemd's default
   dependencies, which order it after `basic.target`: an ordering cycle at boot on nodes with cloud-init. systemd breaks such a cycle by dropping a job of its choice, seen in production:
   `docker.socket` (Docker not started, Nomad crash-looped on `stat /var/run/docker.sock: no such file or directory`, every service down until the next reboot) and
