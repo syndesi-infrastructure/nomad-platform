@@ -1,8 +1,14 @@
 # {{ ansible_managed }}
 [Unit]
 Description=Cluster firewall (nftables table inet {{ cluster_firewall_table }})
+# The rules are loaded before the network is up. No default dependencies: they would order this unit after basic.target (and so after the
+# sockets and sysinit.target), which on a node with cloud-init closes a cycle through the network. systemd breaks a cycle by dropping a job of
+# its choice: docker.socket (no docker, nomad does not start) or this unit (no firewall).
+DefaultDependencies=no
 Wants=network-pre.target
-Before=network-pre.target
+After=local-fs.target systemd-modules-load.service
+Before=network-pre.target shutdown.target
+Conflicts=shutdown.target
 
 [Service]
 Type=oneshot

@@ -200,6 +200,12 @@ EOT
         gid         = parseint(var.user, 10)
       }
 
+      # for the healthcheck of the image (`step ca health`, without arguments): without these it fails and docker reports the container "unhealthy"
+      env {
+        STEP_CA_URL = "https://127.0.0.1:9000"
+        STEP_ROOT   = "/secrets/root.pem"
+      }
+
       config {
         image      = var.image
         entrypoint = ["/usr/local/bin/step-ca"]

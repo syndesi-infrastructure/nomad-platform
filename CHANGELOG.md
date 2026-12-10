@@ -4,6 +4,15 @@ Notable changes per version. Older history is in git.
 
 ## Unreleased
 
+- **Fix: after a reboot Docker or the firewall could stay down (systemd nodes).** `cluster-firewall.service` was ordered before `network-pre.target` but kept systemd's default
+  dependencies, which order it after `basic.target`: an ordering cycle at boot on nodes with cloud-init. systemd breaks such a cycle by dropping a job of its choice, seen in production:
+  `docker.socket` (Docker not started, Nomad crash-looped on `stat /var/run/docker.sock: no such file or directory`, every service down until the next reboot) and
+  `cluster-firewall` itself (the node ran without firewall). The unit now has `DefaultDependencies=no` and only needs the local file systems and kernel modules. Rolls out with
+  the next deploy and takes effect at the following boot; until then a reboot can still hit the cycle. Check after a reboot: `journalctl -b | grep 'ordering cycle'` should print
+  nothing about `cluster-firewall`. OpenRC (Alpine) nodes are not affected.
+- **Fix: the containers of step-ca and Traefik's `vpn-renew` were always "unhealthy" in Docker.** The healthcheck of the image runs `step ca health` without arguments; both tasks
+  now set `STEP_CA_URL` and `STEP_ROOT`. It was cosmetic: step-ca answered, and Consul's check passed its own arguments. Rolls out with the next deploy (restarts both jobs).
+
 ## 1.0.7 (2026-11-28)
 
 - **Fix: Grafana's login failed with "Login failed: User sync failed"** (after the fix below, the token exchange worked). Grafana's local emergency admin has the login `admin`

@@ -513,6 +513,12 @@ EOT
           gid         = parseint(var.vpn_wstunnel_user, 10)
         }
 
+        # for the healthcheck of the image (`step ca health`, without arguments): "healthy" = step-ca is reachable through the mesh
+        env {
+          STEP_CA_URL = "https://127.0.0.1:9000"
+          STEP_ROOT   = "/secrets/ca.pem"
+        }
+
         config {
           image      = var.stepca_image
           entrypoint = ["/usr/local/bin/step"]
